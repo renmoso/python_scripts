@@ -15,7 +15,7 @@ when a new file is added to the Downloads folder.
 	    /usr/bin/python3 "path/script_name.py" "$f" >> ~/Desktop/dl-automator-log.txt 2>&1
     done
 
-say "Downloads Automator has ended."
+    say "Downloads Automator has ended."
 
 It will move the new file to a corresponding folder based on its file type. 
 If the file type is not recognized, it will be moved to an "Others" folder. 

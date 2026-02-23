@@ -28,12 +28,13 @@ target_paths = {
 }
 
 #Move file to the corresponding folder
-def move_file(file_path, folder_path):
+def move_file(file, folder_path):
+    file_path = os.path.join(downloads_path, file)
     if not os.path.exists(folder_path):
         os.makedirs(folder_path, exist_ok=True)
 
     try:
-        shutil.move(file_path, os.path.join(folder_path, os.path.basename(file_path)))
+        shutil.move(file_path, os.path.join(folder_path, file))
         print(f"Moved {file_path} to {folder_path}/")
         moved = True
     except Exception as e:
@@ -41,7 +42,8 @@ def move_file(file_path, folder_path):
 
 
 #Trash old files
-def trash_old_file(file_path):
+def trash_old_file(file):
+    file_path = os.path.join(downloads_path, file)
     now = datetime.now()
     cut_off_time = now - timedelta(days=days_threshold)
     file_mtime = datetime.fromtimestamp(os.path.getmtime(file_path))
@@ -64,27 +66,34 @@ def clean_dl_folder():
     os.chdir(downloads_path) #change the current directory to downloads folder
     
     for entry in os.listdir():
-        if os.path.isdir(entry) or entry.startswith("."): #skip folder and hidden files
+        if entry.startswith("."): #skip folder and hidden files
+            continue
+
+        if (os.path.isdir(entry) and 
+            (entry != "Directories") and
+            (entry != "Others") and
+            (entry not in target_paths.keys())): #move directories to a separate folder
+            target_dir_path = os.path.join(downloads_path, "Directories")
+            move_file(entry, target_dir_path)
             continue
         
+        if trash_old_file(entry): #trash old files first
+            continue
+
         _, ext = os.path.splitext(entry)
         ext = ext.lower()
-        file_path = os.path.join(downloads_path, entry)
         moved = False
-
-        if trash_old_file(file_path): #trash old files first
-            continue
 
         for folder, extensions in target_paths.items():
             if ext in extensions:
                 folder_path = os.path.join(downloads_path, folder)
-                move_file(file_path, folder_path)
+                move_file(entry, folder_path)
                 moved = True
                 break
         
         if not moved and ext != "":
             others_path = os.path.join(downloads_path, "Others")
-            move_file(file_path, others_path)
+            move_file(entry, others_path)
             
 
 if __name__ == "__main__":
