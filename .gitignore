@@ -1,0 +1,5 @@
+.vscode/
+.env
+postgres.env
+.DS_Store
+.venv
